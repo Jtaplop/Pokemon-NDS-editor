@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokéForge Gen 5 — Editor Pokémon Edición Blanca (ES)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <circle cx="18" cy="18" r="16" fill="#1e2738" stroke="#38bdf8" stroke-width="2" />
+            <path d="M2 18a16 16 0 0 1 32 0H2z" fill="#ef4444" fill-opacity="0.9" />
+            <rect x="2" y="16.5" width="32" height="3" fill="#0f141e" />
+            <circle cx="18" cy="18" r="5.5" fill="#0f141e" stroke="#e2e8f0" stroke-width="2" />
+            <circle cx="18" cy="18" r="2.3" fill="#38bdf8" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>PokéForge Gen 5 — Editor Pokémon Edición Blanca (ES) <span class="code-pill" id="rom-code">IRAS</span></h1>
+          <p class="brand-sub" id="rom-subtitle">Cargando información de la ROM…</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="status-pill" title="Estado actual de la ROM en memoria">
+          <span class="status-dot" id="status-dot"></span>
+          <span id="rom-title-label">ROM</span>
+          <span class="dirty-badge" id="dirty-badge">0 cambios sin exportar</span>
+        </div>
+
+        <button type="button" class="btn btn-ghost btn-danger-outline" id="btn-reset" title="Descartar todos los cambios en memoria y recargar desde la ROM original">
+          Descartar cambios
+        </button>
+
+        <button type="button" class="btn btn-primary" id="btn-open-export" title="Generar un nuevo archivo .nds parcheado en la carpeta de exportaciones">
+          Exportar Nueva ROM (.nds)
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="Secciones del editor">
+      <button type="button" class="nav-tab active" data-tab="pokemon">
+        <span class="tab-icon">🧬</span>
+        <span>Pokémon</span>
+        <span class="tab-count" id="count-pokemon">—</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="sprites">
+        <span class="tab-icon">🎨</span>
+        <span>Sprites</span>
+        <span class="tab-count" id="count-sprites">667</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="trainers">
+        <span class="tab-icon">🧢</span>
+        <span>Entrenadores</span>
+        <span class="tab-count" id="count-trainers">—</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="moves">
+        <span class="tab-icon">⚡</span>
+        <span>Movimientos</span>
+        <span class="tab-count" id="count-moves">—</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="dialogues">
+        <span class="tab-icon">💬</span>
+        <span>Diálogos y Textos</span>
+        <span class="tab-count" id="count-dialogues">—</span>
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- ==================== TAB 1: POKÉMON ==================== -->
+      <section id="tab-pokemon" class="tab-panel active">
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <input type="search" id="poke-search" class="input search-input" placeholder="Buscar especie, ID o tipo…" autocomplete="off" />
+            <div class="sidebar-filters">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="poke-show-forms" checked />
+                <span>Incluir formas alternas (650–667)</span>
+              </label>
+            </div>
+          </div>
+          <div id="poke-list" class="item-list" role="listbox" aria-label="Lista de Pokémon"></div>
+        </aside>
+
+        <div class="editor-pane" id="poke-editor-pane">
+          <div class="empty-state" id="poke-empty">
+            <p>Selecciona un Pokémon de la lista izquierda para editar sus estadísticas, learnset, evoluciones y textos.</p>
+          </div>
+
+          <form id="poke-form" class="editor-content hidden" autocomplete="off">
+            <!-- Hero Header -->
+            <div class="card hero-card">
+              <div class="hero-sprite-box checker-bg">
+                <img id="poke-hero-sprite" src="" alt="Sprite frontal" class="pixelated" />
+              </div>
+              <div class="hero-fields">
+                <div class="hero-title-row">
+                  <span class="mono-id" id="poke-id-badge">#001</span>
+                  <input type="text" id="poke-name" class="input input-lg" placeholder="Nombre de la especie" />
+                  <span class="form-badge hidden" id="poke-form-badge">Forma alterna</span>
+                </div>
+                <div class="hero-subgrid">
+                  <div class="field">
+                    <label for="poke-category">Categoría Pokédex</label>
+                    <input type="text" id="poke-category" class="input" placeholder="Ej. Pokémon Semilla" />
+                  </div>
+                  <div class="field field-span-2">
+                    <label for="poke-description">Descripción Pokédex</label>
+                    <textarea id="poke-description" class="input textarea-sm" rows="2" placeholder="Entrada de la Pokédex…"></textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="hero-save-col">
+                <button type="submit" class="btn btn-accent btn-save" id="btn-save-pokemon">
+                  Guardar Pokémon
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-jump-sprite" title="Abrir esta especie en el editor de Sprites">
+                  Editar Sprites →
+                </button>
+              </div>
+            </div>
+
+            <!-- Stats + General Metadata -->
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Estadísticas Base</h2>
+                  <span class="bst-pill">BST: <strong id="poke-bst" class="mono">0</strong></span>
+                </div>
+                <div class="stats-editor" id="poke-stats-container">
+                  <div class="stat-row" data-stat="hp">
+                    <label for="stat-hp">PS (HP)</label>
+                    <input type="number" id="stat-hp" min="1" max="255" class="input input-num mono stat-input" />
+                    <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-hp"></div></div>
+                    <label class="ev-mini" title="EVs otorgados en PS">EV <input type="number" id="ev-hp" min="0" max="3" class="input input-xs mono" /></label>
+                  </div>
+                  <div class="stat-row" data-stat="atk">
+                    <label for="stat-atk">Ataque</label>
+                    <input type="number" id="stat-atk" min="1" max="255" class="input input-num mono stat-input" />
+                    <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-atk"></div></div>
+                    <label class="ev-mini" title="EVs otorgados en Ataque">EV <input type="number" id="ev-atk" min="0" max="3" class="input input-xs mono" /></label>
+                  </div>
+                  <div class="stat-row" data-stat="def_">
+                    <label for="stat-def_">Defensa</label>
+                    <input type="number" id="stat-def_" min="1" max="255" class="input input-num mono stat-input" />
+                    <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-def_"></div></div>
+                    <label class="ev-mini" title="EVs otorgados en Defensa">EV <input type="number" id="ev-def_" min="0" max="3" class="input input-xs mono" /></label>
+                  </div>
+                  <div class="stat-row" data-stat="spa">
+                    <label for="stat-spa">At. Esp.</label>
+                    <input type="number" id="stat-spa" min="1" max="255" class="input input-num mono stat-input" />
+                    <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-spa"></div></div>
+                    <label class="ev-mini" title="EVs otorgados en At. Esp.">EV <input type="number" id="ev-spa" min="0" max="3" class="input input-xs mono" /></label>
+                  </div>
+                  <div class="stat-row" data-stat="spd">
+                    <label for="stat-spd">Def. Esp.</label>
+                    <input type="number" id="stat-spd" min="1" max="255" class="input input-num mono stat-input" />
+                    <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-spd"></div></div>
+                    <label class="ev-mini" title="EVs otorgados en Def. Esp.">EV <input type="number" id="ev-spd" min="0" max="3" class="input input-xs mono" /></label>
+                  </div>
+                  <div class="stat-row" data-stat="spe">
+                    <label for="stat-spe">Velocidad</label>
+                    <input type="number" id="stat-spe" min="1" max="255" class="input input-num mono stat-input" />
+                    <div class="stat-bar-track"><div class="stat-bar-fill" id="bar-spe"></div></div>
+                    <label class="ev-mini" title="EVs otorgados en Velocidad">EV <input type="number" id="ev-spe" min="0" max="3" class="input input-xs mono" /></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>Tipos, Habilidades y Crianza</h2>
+                </div>
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="poke-type1">Tipo 1</label>
+                    <select id="poke-type1" class="input"></select>
+                  </div>
+                  <div class="field">
+                    <label for="poke-type2">Tipo 2</label>
+                    <select id="poke-type2" class="input"></select>
+                  </div>
+
+                  <div class="field">
+                    <label for="poke-ability1">Habilidad 1</label>
+                    <select id="poke-ability1" class="input"></select>
+                  </div>
+                  <div class="field">
+                    <label for="poke-ability2">Habilidad 2</label>
+                    <select id="poke-ability2" class="input"></select>
+                  </div>
+                  <div class="field field-span-2">
+                    <label for="poke-hidden-ability">Habilidad Oculta (Dream World)</label>
+                    <select id="poke-hidden-ability" class="input"></select>
+                  </div>
+
+                  <div class="field">
+                    <label for="poke-egg1">Grupo Huevo 1</label>
+                    <select id="poke-egg1" class="input"></select>
+                  </div>
+                  <div class="field">
+                    <label for="poke-egg2">Grupo Huevo 2</label>
+                    <select id="poke-egg2" class="input"></select>
+                  </div>
+                  <div class="field field-span-2">
+                    <label for="poke-growth">Ratio de Crecimiento</label>
+                    <select id="poke-growth" class="input"></select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Items & Parameters -->
+            <div class="card">
+              <div class="card-header">
+                <h2>Objetos Equipados y Parámetros Generales</h2>
+              </div>
+              <div class="form-grid-4">
+                <div class="field">
+                  <label for="poke-item1">Objeto Común (50%)</label>
+                  <select id="poke-item1" class="input"></select>
+                </div>
+                <div class="field">
+                  <label for="poke-item2">Objeto Raro (5%)</label>
+                  <select id="poke-item2" class="input"></select>
+                </div>
+                <div class="field">
+                  <label for="poke-item3">Objeto Especial (1%)</label>
+                  <select id="poke-item3" class="input"></select>
+                </div>
+                <div class="field">
+                  <label for="poke-catch">Ratio de Captura (0–255)</label>
+                  <input type="number" id="poke-catch" min="0" max="255" class="input mono" />
+                </div>
+
+                <div class="field">
+                  <label for="poke-friendship">Amistad Base (0–255)</label>
+                  <input type="number" id="poke-friendship" min="0" max="255" class="input mono" />
+                </div>
+                <div class="field">
+                  <label for="poke-base-exp">EXP Base</label>
+                  <input type="number" id="poke-base-exp" min="0" max="65535" class="input mono" />
+                </div>
+                <div class="field">
+                  <label for="poke-height">Altura (dm) <span class="hint-inline" id="poke-height-m"></span></label>
+                  <input type="number" id="poke-height" min="0" max="65535" class="input mono" />
+                </div>
+                <div class="field">
+                  <label for="poke-weight">Peso (hg) <span class="hint-inline" id="poke-weight-kg"></span></label>
+                  <input type="number" id="poke-weight" min="0" max="65535" class="input mono" />
+                </div>
+
+                <div class="field">
+                  <label for="poke-gender">Ratio Género (0=M, 254=H, 255=Sin)</label>
+                  <input type="number" id="poke-gender" min="0" max="255" class="input mono" />
+                </div>
+                <div class="field">
+                  <label for="poke-hatch">Ciclos de Eclosión</label>
+                  <input type="number" id="poke-hatch" min="0" max="255" class="input mono" />
+                </div>
+                <div class="field">
+                  <label for="poke-escape">Ratio Huida</label>
+                  <input type="number" id="poke-escape" min="0" max="255" class="input mono" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Learnset & Evolutions -->
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Movimientos por Nivel (Learnset)</h2>
+                  <div class="card-actions">
+                    <button type="button" class="btn btn-sm btn-ghost" id="btn-sort-learnset" title="Ordenar por nivel ascendente">Ordenar</button>
+                    <button type="button" class="btn btn-sm btn-accent-outline" id="btn-add-learnset">+ Añadir ataque</button>
+                  </div>
+                </div>
+                <div class="table-scroll">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 86px;">Nivel</th>
+                        <th>Movimiento</th>
+                        <th style="width: 54px;"></th>
+                      </tr>
+                    </thead>
+                    <tbody id="poke-learnset-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>Evoluciones (hasta 7 ranuras)</h2>
+                  <button type="button" class="btn btn-sm btn-accent-outline" id="btn-add-evo">+ Añadir evolución</button>
+                </div>
+                <div class="evo-list" id="poke-evo-list"></div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SPRITES ==================== -->
+      <section id="tab-sprites" class="tab-panel">
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <input type="search" id="sprite-search" class="input search-input" placeholder="Buscar especie o ID…" autocomplete="off" />
+            <div class="sprite-toggles">
+              <div class="segmented" role="group" aria-label="Variante de color">
+                <button type="button" class="seg-btn active" id="spr-mode-normal" data-shiny="0">Normal</button>
+                <button type="button" class="seg-btn" id="spr-mode-shiny" data-shiny="1">✨ Shiny</button>
+              </div>
+              <div class="segmented" role="group" aria-label="Género del sprite">
+                <button type="button" class="seg-btn active" id="spr-gender-male" data-female="0">Macho / Base</button>
+                <button type="button" class="seg-btn" id="spr-gender-female" data-female="1" disabled>Hembra</button>
+              </div>
+            </div>
+          </div>
+          <div id="sprite-list" class="item-list" role="listbox" aria-label="Lista de especies para sprites"></div>
+        </aside>
+
+        <div class="editor-pane">
+          <div class="empty-state" id="sprite-empty">
+            <p>Selecciona un Pokémon para visualizar, importar o recolorear sus sprites de combate.</p>
+          </div>
+
+          <div id="sprite-editor" class="editor-content hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 id="spr-title">Sprites — #001</h2>
+                  <p class="muted-text" id="spr-meta-info">Slot —</p>
+                </div>
+                <div class="card-actions">
+                  <label class="zoom-label">Zoom:
+                    <select id="spr-scale" class="input input-sm">
+                      <option value="1">1× (Original)</option>
+                      <option value="2" selected>2× (Nítido)</option>
+                      <option value="3">3× (Grande)</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <div class="info-banner">
+                <strong>Nota técnica Gen 5 (a/0/0/4):</strong> En combate dinámico Gen 5 se usa la hoja por piezas (<code>+02</code>/<code>+11</code>, 256×128), mientras que <code>+00</code>/<code>+09</code> son los sprites 96×96 estáticos (Pokédex, PC, Resumen y respaldo estático). Todas las vistas comparten las paletas <code>+18</code> (Normal) y <code>+19</code> (Shiny).
+              </div>
+
+              <div class="sprite-viewer-grid">
+                <div class="sprite-card">
+                  <div class="sprite-card-head">
+                    <span>Frontal estático (96×96)</span>
+                    <code id="spr-info-front">+00</code>
+                  </div>
+                  <div class="sprite-stage checker-bg">
+                    <img id="spr-img-front" class="pixelated" alt="Sprite frontal 96x96" />
+                  </div>
+                </div>
+
+                <div class="sprite-card">
+                  <div class="sprite-card-head">
+                    <span>Trasero estático (96×96)</span>
+                    <code id="spr-info-back">+09</code>
+                  </div>
+                  <div class="sprite-stage checker-bg">
+                    <img id="spr-img-back" class="pixelated" alt="Sprite trasero 96x96" />
+                  </div>
+                </div>
+
+                <div class="sprite-card sprite-card-wide">
+                  <div class="sprite-card-head">
+                    <span>Hoja animada frontal (256×128)</span>
+                    <code id="spr-info-front-sheet">+02</code>
+                  </div>
+                  <div class="sprite-stage checker-bg stage-wide">
+                    <img id="spr-img-front-sheet" class="pixelated" alt="Hoja animada frontal 256x128" />
+                  </div>
+                </div>
+
+                <div class="sprite-card sprite-card-wide">
+                  <div class="sprite-card-head">
+                    <span>Hoja animada trasera (256×128)</span>
+                    <code id="spr-info-back-sheet">+11</code>
+                  </div>
+                  <div class="sprite-stage checker-bg stage-wide">
+                    <img id="spr-img-back-sheet" class="pixelated" alt="Hoja animada trasera 256x128" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <!-- PNG Importer -->
+              <div class="card">
+                <div class="card-header">
+                  <h2>Importador de PNG</h2>
+                </div>
+                <div class="dropzone" id="spr-dropzone">
+                  <input type="file" id="spr-file-input" accept="image/png" class="hidden" />
+                  <div class="dropzone-inner" id="spr-drop-prompt">
+                    <p><strong>Arrastra un archivo PNG aquí</strong> o haz clic para seleccionarlo</p>
+                    <p class="muted-text">Se cuantificará automáticamente a 16 colores (índice 0 = transparente).</p>
+                  </div>
+                  <div class="dropzone-preview hidden" id="spr-upload-preview-wrap">
+                    <div class="checker-bg preview-box">
+                      <img id="spr-upload-preview" class="pixelated" alt="Vista previa PNG local" />
+                    </div>
+                    <div class="preview-meta">
+                      <p id="spr-upload-name" class="mono"></p>
+                      <p id="spr-upload-dims" class="muted-text"></p>
+                      <button type="button" class="btn btn-xs btn-ghost" id="btn-clear-upload">Quitar archivo</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-grid-2 mt-12">
+                  <div class="field">
+                    <label for="spr-replace-view">Destino del sprite</label>
+                    <select id="spr-replace-view" class="input">
+                      <option value="front">Frontal (96×96)</option>
+                      <option value="back">Trasero (96×96)</option>
+                      <option value="front_sheet">Hoja Frontal (256×128)</option>
+                      <option value="back_sheet">Hoja Trasera (256×128)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="spr-replace-palette">Opción de paleta</label>
+                    <select id="spr-replace-palette" class="input">
+                      <option value="normal">Actualizar paleta Normal (+18)</option>
+                      <option value="shiny">Actualizar paleta Shiny (+19)</option>
+                      <option value="none">Mantener paleta actual</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="mt-12 flex-end">
+                  <button type="button" class="btn btn-primary" id="btn-replace-sprite" disabled>
+                    Importar y Reemplazar Sprite
+                  </button>
+                </div>
+              </div>
+
+              <!-- 16-Color Palette Editor -->
+              <div class="card">
+                <div class="card-header">
+                  <h2>Editor de Paleta de 16 Colores <span class="badge-inline" id="spr-pal-mode-badge">Normal (+18)</span></h2>
+                  <button type="button" class="btn btn-accent btn-sm" id="btn-apply-palette">Aplicar Paleta</button>
+                </div>
+                <p class="muted-text mb-10">El índice <strong>0</strong> siempre se interpreta como transparente en NDS. Haz clic en cualquier color <code>1..15</code> para editarlo.</p>
+                <div class="palette-grid" id="spr-palette-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ENTRENADORES ==================== -->
+      <section id="tab-trainers" class="tab-panel">
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <input type="search" id="trainer-search" class="input search-input" placeholder="Buscar entrenador, clase o ID…" autocomplete="off" />
+          </div>
+          <div id="trainer-list" class="item-list" role="listbox" aria-label="Lista de entrenadores"></div>
+        </aside>
+
+        <div class="editor-pane">
+          <div class="empty-state" id="trainer-empty">
+            <p>Selecciona un entrenador de la lista para editar su clase, objetos, IA y equipo Pokémon.</p>
+          </div>
+
+          <form id="trainer-form" class="editor-content hidden" autocomplete="off">
+            <div class="card">
+              <div class="card-header">
+                <div class="title-with-id">
+                  <span class="mono-id" id="tr-id-badge">#000</span>
+                  <h2 id="tr-header-title">Entrenador</h2>
+                </div>
+                <button type="submit" class="btn btn-accent btn-save" id="btn-save-trainer">
+                  Guardar Entrenador
+                </button>
+              </div>
+
+              <div class="form-grid-4">
+                <div class="field">
+                  <label for="tr-name">Nombre del Entrenador</label>
+                  <input type="text" id="tr-name" class="input" />
+                </div>
+                <div class="field">
+                  <label for="tr-class">Clase</label>
+                  <select id="tr-class" class="input"></select>
+                </div>
+                <div class="field">
+                  <label for="tr-battle-type">Tipo de Combate</label>
+                  <select id="tr-battle-type" class="input"></select>
+                </div>
+                <div class="field">
+                  <label for="tr-ai">Flags de IA (u32)</label>
+                  <input type="number" id="tr-ai" min="0" max="4294967295" class="input mono" />
+                </div>
+
+                <div class="field">
+                  <label for="tr-money">Dinero (multiplicador)</label>
+                  <input type="number" id="tr-money" min="0" max="255" class="input mono" />
+                </div>
+                <div class="field">
+                  <label for="tr-prize">Objeto Premio</label>
+                  <select id="tr-prize" class="input"></select>
+                </div>
+                <div class="field">
+                  <label for="tr-healer">Curación (Healer)</label>
+                  <input type="number" id="tr-healer" min="0" max="255" class="input mono" />
+                </div>
+                <div class="field">
+                  <label>Formato binario</label>
+                  <div class="readonly-pill mono" id="tr-format-badge">0x00</div>
+                </div>
+
+                <div class="field">
+                  <label for="tr-item0">Objeto Mochila 1</label>
+                  <select id="tr-item0" class="input"></select>
+                </div>
+                <div class="field">
+                  <label for="tr-item1">Objeto Mochila 2</label>
+                  <select id="tr-item1" class="input"></select>
+                </div>
+                <div class="field">
+                  <label for="tr-item2">Objeto Mochila 3</label>
+                  <select id="tr-item2" class="input"></select>
+                </div>
+                <div class="field">
+                  <label for="tr-item3">Objeto Mochila 4</label>
+                  <select id="tr-item3" class="input"></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Equipo Pokémon (<span id="tr-party-count">0</span> / 6)</h2>
+                <button type="button" class="btn btn-sm btn-accent-outline" id="btn-add-party-mon">+ Añadir Pokémon</button>
+              </div>
+              <div class="party-grid" id="tr-party-grid"></div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: MOVIMIENTOS ==================== -->
+      <section id="tab-moves" class="tab-panel">
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <input type="search" id="move-search" class="input search-input" placeholder="Buscar movimiento, tipo o ID…" autocomplete="off" />
+          </div>
+          <div id="move-list" class="item-list" role="listbox" aria-label="Lista de movimientos"></div>
+        </aside>
+
+        <div class="editor-pane">
+          <div class="empty-state" id="move-empty">
+            <p>Selecciona un movimiento de la lista para editar su potencia, categoría, efectos secundarios y descripción.</p>
+          </div>
+
+          <form id="move-form" class="editor-content hidden" autocomplete="off">
+            <div class="card">
+              <div class="card-header">
+                <div class="title-with-id">
+                  <span class="mono-id" id="mv-id-badge">#001</span>
+                  <h2 id="mv-header-title">Movimiento</h2>
+                </div>
+                <button type="submit" class="btn btn-accent btn-save" id="btn-save-move">
+                  Guardar Movimiento
+                </button>
+              </div>
+
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="mv-name">Nombre</label>
+                  <input type="text" id="mv-name" class="input" />
+                </div>
+                <div class="field">
+                  <label for="mv-type">Tipo</label>
+                  <select id="mv-type" class="input"></select>
+                </div>
+                <div class="field">
+                  <label for="mv-category">Categoría</label>
+                  <select id="mv-category" class="input"></select>
+                </div>
+                <div class="field field-span-3">
+                  <label for="mv-desc">Descripción</label>
+                  <textarea id="mv-desc" class="input textarea-sm" rows="2"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Parámetros de Combate</h2>
+                </div>
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label for="mv-power">Potencia</label>
+                    <input type="number" id="mv-power" min="0" max="255" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-accuracy">Precisión (0=∞)</label>
+                    <input type="number" id="mv-accuracy" min="0" max="255" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-pp">PP base</label>
+                    <input type="number" id="mv-pp" min="0" max="255" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-priority">Prioridad (-128..127)</label>
+                    <input type="number" id="mv-priority" min="-128" max="127" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-min-hits">Golpes mín.</label>
+                    <input type="number" id="mv-min-hits" min="0" max="15" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-max-hits">Golpes máx.</label>
+                    <input type="number" id="mv-max-hits" min="0" max="15" class="input mono" />
+                  </div>
+                  <div class="field field-span-2">
+                    <label for="mv-target">Objetivo</label>
+                    <select id="mv-target" class="input"></select>
+                  </div>
+                  <div class="field">
+                    <label for="mv-effect-id">ID de Efecto</label>
+                    <input type="number" id="mv-effect-id" min="0" max="65535" class="input mono" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>Estado, Crítico y Retroceso / Curación</h2>
+                </div>
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label for="mv-status">ID Estado</label>
+                    <input type="number" id="mv-status" min="0" max="65535" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-status-chance">Prob. Estado (%)</label>
+                    <input type="number" id="mv-status-chance" min="0" max="255" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-crit">Ratio Crítico</label>
+                    <input type="number" id="mv-crit" min="0" max="255" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-flinch">Prob. Retroceso (%)</label>
+                    <input type="number" id="mv-flinch" min="0" max="255" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-recoil">Daño Retroceso (%)</label>
+                    <input type="number" id="mv-recoil" min="-128" max="127" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-heal">Curación (%)</label>
+                    <input type="number" id="mv-heal" min="-128" max="127" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-min-turns">Turnos mín.</label>
+                    <input type="number" id="mv-min-turns" min="0" max="255" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-max-turns">Turnos máx.</label>
+                    <input type="number" id="mv-max-turns" min="0" max="255" class="input mono" />
+                  </div>
+                  <div class="field">
+                    <label for="mv-quality">Calidad IA</label>
+                    <input type="number" id="mv-quality" min="0" max="255" class="input mono" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Cambios de Estadísticas</h2>
+                </div>
+                <div class="stat-changes-grid">
+                  <div class="stat-change-row">
+                    <span class="mono muted-text">#1</span>
+                    <select id="mv-stat1" class="input"></select>
+                    <input type="number" id="mv-stat1-delta" min="-12" max="12" class="input mono" title="Niveles (-6..+6)" placeholder="Delta" />
+                    <input type="number" id="mv-stat1-chance" min="0" max="100" class="input mono" title="Probabilidad %" placeholder="%" />
+                  </div>
+                  <div class="stat-change-row">
+                    <span class="mono muted-text">#2</span>
+                    <select id="mv-stat2" class="input"></select>
+                    <input type="number" id="mv-stat2-delta" min="-12" max="12" class="input mono" title="Niveles (-6..+6)" placeholder="Delta" />
+                    <input type="number" id="mv-stat2-chance" min="0" max="100" class="input mono" title="Probabilidad %" placeholder="%" />
+                  </div>
+                  <div class="stat-change-row">
+                    <span class="mono muted-text">#3</span>
+                    <select id="mv-stat3" class="input"></select>
+                    <input type="number" id="mv-stat3-delta" min="-12" max="12" class="input mono" title="Niveles (-6..+6)" placeholder="Delta" />
+                    <input type="number" id="mv-stat3-chance" min="0" max="100" class="input mono" title="Probabilidad %" placeholder="%" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>Banderas de Comportamiento</h2>
+                  <span class="mono muted-text" id="mv-flags-hex">0x00000000</span>
+                </div>
+                <div class="flags-grid" id="mv-flags-grid"></div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: DIÁLOGOS Y TEXTOS ==================== -->
+      <section id="tab-dialogues" class="tab-panel tab-panel-col">
+        <!-- Global Search Bar -->
+        <div class="dialogue-search-bar card">
+          <form id="dlg-global-search-form" class="dlg-search-form">
+            <div class="dlg-search-inputs">
+              <input type="search" id="dlg-global-q" class="input" placeholder="Búsqueda global en textos del juego (ej. Teselia, N, Prof. Encina, Cheren)…" />
+              <select id="dlg-global-source" class="input" style="max-width: 210px;">
+                <option value="all">Todos los archivos</option>
+                <option value="story">Historia (a/0/0/3)</option>
+                <option value="system">Sistema (a/0/0/2)</option>
+              </select>
+              <button type="submit" class="btn btn-primary" id="btn-dlg-search">Buscar texto</button>
+              <button type="button" class="btn btn-ghost hidden" id="btn-dlg-clear-search">Cerrar resultados</button>
+            </div>
+          </form>
+          <div id="dlg-search-results" class="dlg-search-results hidden"></div>
+        </div>
+
+        <div class="dlg-split">
+          <aside class="sidebar">
+            <div class="sidebar-header">
+              <div class="segmented" role="group" aria-label="Fuente de bancos">
+                <button type="button" class="seg-btn active" data-dlg-src="all">Todos</button>
+                <button type="button" class="seg-btn" data-dlg-src="story">Historia</button>
+                <button type="button" class="seg-btn" data-dlg-src="system">Sistema</button>
+              </div>
+              <input type="search" id="dlg-bank-filter" class="input search-input mt-8" placeholder="Filtrar banco o vista previa…" autocomplete="off" />
+            </div>
+            <div id="dlg-bank-list" class="item-list" role="listbox" aria-label="Bancos de texto"></div>
+          </aside>
+
+          <div class="editor-pane">
+            <div class="empty-state" id="dlg-empty">
+              <p>Selecciona un banco de texto a la izquierda o usa la búsqueda global para saltar directamente a una línea de diálogo.</p>
+            </div>
+
+            <div id="dlg-bank-editor" class="editor-content hidden">
+              <div class="card dlg-toolbar">
+                <div>
+                  <h2 id="dlg-bank-title">Banco de texto</h2>
+                  <p class="muted-text" id="dlg-bank-meta">—</p>
+                </div>
+                <div class="dlg-toolbar-actions">
+                  <div class="pagination">
+                    <button type="button" class="btn btn-sm btn-ghost" id="btn-dlg-prev">← Anterior</button>
+                    <span class="mono page-label" id="dlg-page-info">Página 1</span>
+                    <button type="button" class="btn btn-sm btn-ghost" id="btn-dlg-next">Siguiente →</button>
+                  </div>
+                  <button type="button" class="btn btn-accent" id="btn-save-dialogues">
+                    Guardar Cambios de Texto
+                  </button>
+                </div>
+              </div>
+
+              <div class="info-banner info-banner-compact">
+                Conserva las etiquetas de control como <code>{CMD:...}</code> y los saltos de línea <code>\n</code> para evitar errores en los cuadros de diálogo del juego.
+              </div>
+
+              <div class="card dlg-table-card">
+                <table class="data-table dlg-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 72px;">Línea</th>
+                      <th>Texto editable</th>
+                      <th style="width: 90px;">Control / Flags</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dlg-entries-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Export ROM Modal -->
+  <div id="export-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="export-modal-title">Exportar Nueva ROM (.nds)</h2>
+        <button type="button" class="btn-icon" id="btn-close-export" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="export-form" class="modal-body">
+        <p class="muted-text">Se reconstruirán los archivos NARC modificados en memoria y se recalculará el CRC-16 de la cabecera Nintendo DS sin sobrescribir la ROM original.</p>
+
+        <div class="field mt-12">
+          <label for="export-filename">Nombre del archivo de salida (.nds)</label>
+          <input type="text" id="export-filename" class="input mono" value="Pokemon_Blanca_Editada.nds" required />
+        </div>
+
+        <div id="export-changes-summary" class="export-summary mt-12"></div>
+
+        <div id="export-result-box" class="export-result hidden mt-12"></div>
+
+        <div id="export-history-box" class="export-history mt-12 hidden">
+          <h3>Exportaciones recientes</h3>
+          <ul id="export-history-list"></ul>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-export">Cerrar</button>
+          <button type="submit" class="btn btn-primary" id="btn-confirm-export">Exportar ROM ahora</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

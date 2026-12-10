@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Exported NDS ROMs (256 MB binaries)
+exports/*.nds
+*.nds
+
+# OS / Editor
+.DS_Store
+Thumbs.db
