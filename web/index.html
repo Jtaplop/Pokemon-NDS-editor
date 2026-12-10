@@ -7,21 +7,39 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <!-- Atmospheric Twilight Gradient & Ambient Orbs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div class="ambient-vignette"></div>
+  </div>
+
   <div id="app" class="app-shell">
-    <!-- Top Header Bar -->
+    <!-- Top Glass Header Bar -->
     <header class="topbar">
       <div class="topbar-brand">
         <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
-            <circle cx="18" cy="18" r="16" fill="#1e2738" stroke="#38bdf8" stroke-width="2" />
-            <path d="M2 18a16 16 0 0 1 32 0H2z" fill="#ef4444" fill-opacity="0.9" />
-            <rect x="2" y="16.5" width="32" height="3" fill="#0f141e" />
-            <circle cx="18" cy="18" r="5.5" fill="#0f141e" stroke="#e2e8f0" stroke-width="2" />
-            <circle cx="18" cy="18" r="2.3" fill="#38bdf8" />
+          <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
+            <defs>
+              <linearGradient id="pf-orb-top" x1="4" y1="4" x2="32" y2="18" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ff6b6b" />
+                <stop offset="100%" stop-color="#2997ff" />
+              </linearGradient>
+            </defs>
+            <circle cx="18" cy="18" r="15.5" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" />
+            <path d="M3.2 17.2a14.8 14.8 0 0 1 29.6 0H3.2z" fill="url(#pf-orb-top)" fill-opacity="0.78" />
+            <rect x="2.5" y="16.4" width="31" height="3.2" rx="1.6" fill="rgba(15,23,42,0.75)" />
+            <circle cx="18" cy="18" r="5.2" fill="rgba(15,23,42,0.88)" stroke="rgba(255,255,255,0.8)" stroke-width="1.6" />
+            <circle cx="18" cy="18" r="2.1" fill="#2997ff" />
           </svg>
         </div>
         <div class="brand-text">
-          <h1>PokéForge Gen 5 — Editor Pokémon Edición Blanca (ES) <span class="code-pill" id="rom-code">IRAS</span></h1>
+          <h1>
+            <span>PokéForge Gen 5</span>
+            <span class="code-pill" id="rom-code">IRAS</span>
+            <span class="file-pill mono" id="rom-filename-pill">—</span>
+          </h1>
           <p class="brand-sub" id="rom-subtitle">Cargando información de la ROM…</p>
         </div>
       </div>
@@ -33,12 +51,30 @@
           <span class="dirty-badge" id="dirty-badge">0 cambios sin exportar</span>
         </div>
 
-        <button type="button" class="btn btn-ghost btn-danger-outline" id="btn-reset" title="Descartar todos los cambios en memoria y recargar desde la ROM original">
-          Descartar cambios
+        <button type="button" class="btn btn-glass" id="btn-open-import" title="Cargar otra ROM local o subir un archivo .nds">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+            <path d="M12 11v6" />
+            <path d="m9 14 3-3 3 3" />
+          </svg>
+          <span>Importar ROM</span>
+        </button>
+
+        <button type="button" class="btn btn-glass btn-danger-outline" id="btn-reset" title="Descartar todos los cambios en memoria y recargar desde la ROM actual">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Descartar cambios</span>
         </button>
 
         <button type="button" class="btn btn-primary" id="btn-open-export" title="Generar un nuevo archivo .nds parcheado en la carpeta de exportaciones">
-          Exportar Nueva ROM (.nds)
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Exportar ROM (.nds)</span>
         </button>
       </div>
     </header>
@@ -46,29 +82,72 @@
     <!-- Navigation Tabs -->
     <nav class="nav-tabs" aria-label="Secciones del editor">
       <button type="button" class="nav-tab active" data-tab="pokemon">
-        <span class="tab-icon">🧬</span>
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h6" />
+          <path d="M15 12h6" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
         <span>Pokémon</span>
         <span class="tab-count" id="count-pokemon">—</span>
       </button>
+
       <button type="button" class="nav-tab" data-tab="sprites">
-        <span class="tab-icon">🎨</span>
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="m21 15-5-5L5 21" />
+        </svg>
         <span>Sprites</span>
         <span class="tab-count" id="count-sprites">667</span>
       </button>
+
       <button type="button" class="nav-tab" data-tab="trainers">
-        <span class="tab-icon">🧢</span>
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
         <span>Entrenadores</span>
         <span class="tab-count" id="count-trainers">—</span>
       </button>
+
       <button type="button" class="nav-tab" data-tab="moves">
-        <span class="tab-icon">⚡</span>
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
         <span>Movimientos</span>
         <span class="tab-count" id="count-moves">—</span>
       </button>
+
       <button type="button" class="nav-tab" data-tab="dialogues">
-        <span class="tab-icon">💬</span>
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
         <span>Diálogos y Textos</span>
         <span class="tab-count" id="count-dialogues">—</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-tab="worldmap">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+          <line x1="9" y1="3" x2="9" y2="18" />
+          <line x1="15" y1="6" x2="15" y2="21" />
+        </svg>
+        <span>Mapa del Mundo</span>
+        <span class="tab-count" id="count-worldmap">—</span>
+      </button>
+
+      <button type="button" class="nav-tab" data-tab="mapeditor">
+        <svg class="tab-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+        </svg>
+        <span>Editor de Mapas</span>
+        <span class="tab-count" id="count-mapeditor">#0</span>
       </button>
     </nav>
 
@@ -118,11 +197,15 @@
                 </div>
               </div>
               <div class="hero-save-col">
-                <button type="submit" class="btn btn-accent btn-save" id="btn-save-pokemon">
+                <button type="submit" class="btn btn-primary btn-save" id="btn-save-pokemon">
                   Guardar Pokémon
                 </button>
-                <button type="button" class="btn btn-ghost btn-sm" id="btn-jump-sprite" title="Abrir esta especie en el editor de Sprites">
-                  Editar Sprites →
+                <button type="button" class="btn btn-glass btn-sm" id="btn-jump-sprite" title="Abrir esta especie en el editor de Sprites">
+                  <span>Editar Sprites</span>
+                  <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
                 </button>
               </div>
             </div>
@@ -278,7 +361,7 @@
                 <div class="card-header">
                   <h2>Movimientos por Nivel (Learnset)</h2>
                   <div class="card-actions">
-                    <button type="button" class="btn btn-sm btn-ghost" id="btn-sort-learnset" title="Ordenar por nivel ascendente">Ordenar</button>
+                    <button type="button" class="btn btn-sm btn-glass" id="btn-sort-learnset" title="Ordenar por nivel ascendente">Ordenar</button>
                     <button type="button" class="btn btn-sm btn-accent-outline" id="btn-add-learnset">+ Añadir ataque</button>
                   </div>
                 </div>
@@ -316,7 +399,12 @@
             <div class="sprite-toggles">
               <div class="segmented" role="group" aria-label="Variante de color">
                 <button type="button" class="seg-btn active" id="spr-mode-normal" data-shiny="0">Normal</button>
-                <button type="button" class="seg-btn" id="spr-mode-shiny" data-shiny="1">✨ Shiny</button>
+                <button type="button" class="seg-btn" id="spr-mode-shiny" data-shiny="1">
+                  <svg class="seg-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3l1.9 5.8L20 10.5l-6.1 1.7L12 18l-1.9-5.8L4 10.5l6.1-1.7z" />
+                  </svg>
+                  <span>Shiny</span>
+                </button>
               </div>
               <div class="segmented" role="group" aria-label="Género del sprite">
                 <button type="button" class="seg-btn active" id="spr-gender-male" data-female="0">Macho / Base</button>
@@ -416,7 +504,7 @@
                     <div class="preview-meta">
                       <p id="spr-upload-name" class="mono"></p>
                       <p id="spr-upload-dims" class="muted-text"></p>
-                      <button type="button" class="btn btn-xs btn-ghost" id="btn-clear-upload">Quitar archivo</button>
+                      <button type="button" class="btn btn-xs btn-glass" id="btn-clear-upload">Quitar archivo</button>
                     </div>
                   </div>
                 </div>
@@ -452,7 +540,7 @@
               <div class="card">
                 <div class="card-header">
                   <h2>Editor de Paleta de 16 Colores <span class="badge-inline" id="spr-pal-mode-badge">Normal (+18)</span></h2>
-                  <button type="button" class="btn btn-accent btn-sm" id="btn-apply-palette">Aplicar Paleta</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-apply-palette">Aplicar Paleta</button>
                 </div>
                 <p class="muted-text mb-10">El índice <strong>0</strong> siempre se interpreta como transparente en NDS. Haz clic en cualquier color <code>1..15</code> para editarlo.</p>
                 <div class="palette-grid" id="spr-palette-grid"></div>
@@ -473,7 +561,7 @@
 
         <div class="editor-pane">
           <div class="empty-state" id="trainer-empty">
-            <p>Selecciona un entrenador de la lista para editar su clase, objetos, IA y equipo Pokémon.</p>
+            <p>Selecciona un entrenador de la lista para editar su clase, objetos, IA, equipo Pokémon y aspecto visual.</p>
           </div>
 
           <form id="trainer-form" class="editor-content hidden" autocomplete="off">
@@ -483,7 +571,7 @@
                   <span class="mono-id" id="tr-id-badge">#000</span>
                   <h2 id="tr-header-title">Entrenador</h2>
                 </div>
-                <button type="submit" class="btn btn-accent btn-save" id="btn-save-trainer">
+                <button type="submit" class="btn btn-primary btn-save" id="btn-save-trainer">
                   Guardar Entrenador
                 </button>
               </div>
@@ -550,6 +638,101 @@
               <div class="party-grid" id="tr-party-grid"></div>
             </div>
           </form>
+
+          <!-- NEW: Integrated Trainer Sprite Editor Panel (a/0/7/2) -->
+          <div class="editor-content mt-16" id="trainer-sprite-card">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Aspecto y Sprite de Clase (a/0/7/2)</h2>
+                  <p class="muted-text" id="tr-spr-meta">Cargando catálogo de sprites de entrenador…</p>
+                </div>
+                <div class="card-actions tr-spr-slot-controls">
+                  <input type="search" id="tr-spr-search" class="input input-sm" placeholder="Filtrar slot (0–94)…" style="width: 155px;" autocomplete="off" />
+                  <select id="tr-spr-slot" class="input input-sm" style="min-width: 210px;"></select>
+                  <button type="button" class="btn btn-glass btn-sm" id="btn-tr-spr-sync" title="Usar la clase del entrenador actual">
+                    Sincronizar clase
+                  </button>
+                </div>
+              </div>
+
+              <div class="tr-spr-viewer-grid">
+                <div class="sprite-card">
+                  <div class="sprite-card-head">
+                    <span>Frontal de combate (80×80)</span>
+                    <code id="tr-spr-info-front">front</code>
+                  </div>
+                  <div class="sprite-stage checker-bg">
+                    <img id="tr-spr-img-front" class="pixelated" alt="Sprite frontal de entrenador" />
+                  </div>
+                </div>
+
+                <div class="sprite-card">
+                  <div class="sprite-card-head">
+                    <span>Hoja animada de entrenador (256×128)</span>
+                    <code id="tr-spr-info-sheet">sheet</code>
+                  </div>
+                  <div class="sprite-stage checker-bg">
+                    <img id="tr-spr-img-sheet" class="pixelated" alt="Hoja animada de entrenador" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2 mt-16">
+                <div>
+                  <h3 class="subcard-title">Reemplazar PNG de Entrenador</h3>
+                  <div class="dropzone" id="tr-spr-dropzone">
+                    <input type="file" id="tr-spr-file-input" accept="image/png" class="hidden" />
+                    <div class="dropzone-inner" id="tr-spr-drop-prompt">
+                      <p><strong>Arrastra un PNG aquí</strong> o haz clic para seleccionarlo</p>
+                      <p class="muted-text">80×80 (Frontal) o 256×128 (Hoja). Se cuantifica a 16 colores.</p>
+                    </div>
+                    <div class="dropzone-preview hidden" id="tr-spr-upload-preview-wrap">
+                      <div class="checker-bg preview-box">
+                        <img id="tr-spr-upload-preview" class="pixelated" alt="Vista previa PNG de entrenador" />
+                      </div>
+                      <div class="preview-meta">
+                        <p id="tr-spr-upload-name" class="mono"></p>
+                        <p id="tr-spr-upload-dims" class="muted-text"></p>
+                        <button type="button" class="btn btn-xs btn-glass" id="btn-tr-spr-clear-upload">Quitar archivo</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-grid-2 mt-12">
+                    <div class="field">
+                      <label for="tr-spr-replace-view">Vista destino</label>
+                      <select id="tr-spr-replace-view" class="input">
+                        <option value="front">Frontal (80×80)</option>
+                        <option value="sheet">Hoja Animada (256×128)</option>
+                      </select>
+                    </div>
+                    <div class="field" style="justify-content: flex-end;">
+                      <label class="checkbox-inline" style="padding: 8px 0;">
+                        <input type="checkbox" id="tr-spr-update-pal" checked />
+                        <span>Actualizar paleta (+7 NCLR)</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="mt-12 flex-end">
+                    <button type="button" class="btn btn-primary" id="btn-tr-spr-replace" disabled>
+                      Reemplazar Sprite de Entrenador
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="card-header" style="margin-bottom: 8px;">
+                    <h3 class="subcard-title">Paleta de 16 Colores (+7)</h3>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-tr-spr-apply-palette">Aplicar Paleta</button>
+                  </div>
+                  <p class="muted-text mb-10">Índice <code>0</code> es transparente. Haz clic en <code>1..15</code> para recolorear la clase.</p>
+                  <div class="palette-grid" id="tr-spr-palette-grid"></div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -574,7 +757,7 @@
                   <span class="mono-id" id="mv-id-badge">#001</span>
                   <h2 id="mv-header-title">Movimiento</h2>
                 </div>
-                <button type="submit" class="btn btn-accent btn-save" id="btn-save-move">
+                <button type="submit" class="btn btn-primary btn-save" id="btn-save-move">
                   Guardar Movimiento
                 </button>
               </div>
@@ -737,7 +920,7 @@
                 <option value="system">Sistema (a/0/0/2)</option>
               </select>
               <button type="submit" class="btn btn-primary" id="btn-dlg-search">Buscar texto</button>
-              <button type="button" class="btn btn-ghost hidden" id="btn-dlg-clear-search">Cerrar resultados</button>
+              <button type="button" class="btn btn-glass hidden" id="btn-dlg-clear-search">Cerrar resultados</button>
             </div>
           </form>
           <div id="dlg-search-results" class="dlg-search-results hidden"></div>
@@ -769,11 +952,21 @@
                 </div>
                 <div class="dlg-toolbar-actions">
                   <div class="pagination">
-                    <button type="button" class="btn btn-sm btn-ghost" id="btn-dlg-prev">← Anterior</button>
+                    <button type="button" class="btn btn-sm btn-glass" id="btn-dlg-prev">
+                      <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6" />
+                      </svg>
+                      <span>Anterior</span>
+                    </button>
                     <span class="mono page-label" id="dlg-page-info">Página 1</span>
-                    <button type="button" class="btn btn-sm btn-ghost" id="btn-dlg-next">Siguiente →</button>
+                    <button type="button" class="btn btn-sm btn-glass" id="btn-dlg-next">
+                      <span>Siguiente</span>
+                      <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                    </button>
                   </div>
-                  <button type="button" class="btn btn-accent" id="btn-save-dialogues">
+                  <button type="button" class="btn btn-primary" id="btn-save-dialogues">
                     Guardar Cambios de Texto
                   </button>
                 </div>
@@ -799,7 +992,460 @@
           </div>
         </div>
       </section>
+
+      <!-- ==================== TAB 6: MAPA DEL MUNDO ==================== -->
+      <section id="tab-worldmap" class="tab-panel">
+        <div class="wm-layout">
+          <!-- Interactive Zoomable World Map Canvas -->
+          <div class="wm-main-pane">
+            <div class="card wm-grid-card">
+              <div class="card-header wm-card-header">
+                <div>
+                  <h2>Mapa del Mundo — Teselia (Matrix 0)</h2>
+                  <p class="muted-text" id="wm-summary-meta">Cargando matriz del mundo…</p>
+                </div>
+                <div id="wm-selected-bar" class="wm-selected-bar hidden">
+                  <span id="wm-selected-label" class="wm-selected-label">—</span>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-wm-open-selected">
+                    <span>Abrir en Editor 3D</span>
+                    <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="wm-canvas-wrap" id="wm-canvas-wrap">
+                <canvas id="wm-canvas" aria-label="Mapa interactivo de Teselia 29 por 27"></canvas>
+
+                <!-- Floating Zoom Controls -->
+                <div class="wm-controls" role="group" aria-label="Controles de zoom del mapa">
+                  <button type="button" class="wm-ctrl-btn" id="btn-wm-zoom-in" title="Acercar">
+                    <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                  </button>
+                  <span class="wm-zoom-readout mono" id="wm-zoom-label">1.0×</span>
+                  <button type="button" class="wm-ctrl-btn" id="btn-wm-zoom-out" title="Alejar">
+                    <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                  </button>
+                  <button type="button" class="wm-ctrl-btn wm-ctrl-text" id="btn-wm-fit" title="Ajustar al lienzo">Ajustar</button>
+                </div>
+
+                <!-- Compact Floating Legend -->
+                <div class="wm-legend wm-legend-float" aria-label="Leyenda de categorías">
+                  <span class="wm-legend-item"><i class="wm-dot cat-ciudad"></i>Ciudad</span>
+                  <span class="wm-legend-item"><i class="wm-dot cat-pueblo"></i>Pueblo</span>
+                  <span class="wm-legend-item"><i class="wm-dot cat-ruta"></i>Ruta</span>
+                  <span class="wm-legend-item"><i class="wm-dot cat-puente"></i>Puente</span>
+                  <span class="wm-legend-item"><i class="wm-dot cat-cueva"></i>Especial</span>
+                </div>
+
+                <div class="wm-hint-float">
+                  Rueda: zoom · Arrastrar: mover · Doble clic: abrir en Editor 3D
+                </div>
+              </div>
+            </div>
+
+            <!-- Interior / Matrix Inspector (shown when inspecting any matrix) -->
+            <div class="card hidden" id="wm-matrix-inspector">
+              <div class="card-header">
+                <div>
+                  <h2 id="wm-matrix-title">Interior / Matrix</h2>
+                  <p class="muted-text" id="wm-matrix-meta">—</p>
+                </div>
+                <button type="button" class="btn btn-xs btn-glass" id="btn-wm-close-matrix">Cerrar vista</button>
+              </div>
+              <div id="wm-matrix-headers" class="wm-matrix-headers"></div>
+              <div id="wm-matrix-grid" class="wm-matrix-grid"></div>
+            </div>
+          </div>
+
+          <!-- Searchable 427 Zones Sidebar -->
+          <aside class="wm-zones-panel">
+            <div class="sidebar-header">
+              <div class="card-header" style="margin-bottom: 8px;">
+                <h2>Zonas, Rutas e Interiores</h2>
+                <span class="mono-id" id="wm-zones-count">427</span>
+              </div>
+              <input type="search" id="wm-zone-search" class="input search-input" placeholder="Buscar ciudad, ruta, casa, cueva o ID…" autocomplete="off" />
+              <div class="wm-filter-pills mt-8" id="wm-zone-filters">
+                <button type="button" class="filter-pill active" data-filter="all">Todas</button>
+                <button type="button" class="filter-pill" data-filter="world">En Mapa del Mundo</button>
+                <button type="button" class="filter-pill" data-filter="cities">Ciudades / Pueblos</button>
+                <button type="button" class="filter-pill" data-filter="routes">Rutas</button>
+                <button type="button" class="filter-pill" data-filter="interiors">Interiores / Casas / Cuevas</button>
+              </div>
+            </div>
+            <div id="wm-zone-list" class="item-list" role="listbox" aria-label="Lista de zonas del juego"></div>
+          </aside>
+        </div>
+
+        <!-- Floating Glass Tooltip for World Map -->
+        <div id="wm-tooltip" class="wm-tooltip hidden" role="tooltip"></div>
+      </section>
+
+      <!-- ==================== TAB 7: EDITOR DE MAPAS ==================== -->
+      <section id="tab-mapeditor" class="tab-panel tab-panel-col">
+        <div class="map-topbar card">
+          <div class="map-chunk-nav">
+            <button type="button" class="btn btn-glass btn-sm" id="btn-map-prev-chunk" title="Chunk anterior">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
+            <div class="map-chunk-input-group">
+              <label for="map-chunk-id-input" class="muted-text" style="margin:0;">Chunk ID</label>
+              <input type="number" id="map-chunk-id-input" class="input input-sm mono" min="0" max="648" value="0" style="width: 78px;" />
+              <button type="button" class="btn btn-glass btn-sm" id="btn-map-load-chunk">Cargar</button>
+            </div>
+            <button type="button" class="btn btn-glass btn-sm" id="btn-map-next-chunk" title="Chunk siguiente">
+              <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+
+            <div class="map-chunk-summary">
+              <strong id="map-chunk-title">Chunk #0</strong>
+              <span class="muted-text" id="map-chunk-meta">Cargando chunk…</span>
+            </div>
+          </div>
+
+          <div class="map-topbar-right">
+            <div class="map-tex-selector" title="Banco de texturas BTX0 aplicado al modelo 3D">
+              <label for="map-tex-id-input" class="muted-text" style="margin:0;">Tex 3D</label>
+              <input type="number" id="map-tex-id-input" class="input input-sm mono" min="0" max="281" value="0" style="width: 66px;" />
+              <button type="button" class="btn btn-glass btn-sm" id="btn-map-apply-tex">Aplicar</button>
+            </div>
+            <button type="button" class="btn btn-glass btn-sm" id="btn-map-open-tex" title="Editar texturas BTX0 asociadas a este mapa">
+              Textura #<span id="map-default-tex-label">0</span>
+            </button>
+            <div class="segmented" id="map-view-modes" role="group" aria-label="Modo de vista del mapa">
+              <button type="button" class="seg-btn active" data-view="3d">3D Perspectiva</button>
+              <button type="button" class="seg-btn" data-view="top25d">Cenital 2.5D</button>
+              <button type="button" class="seg-btn" data-view="2d">2D Capas</button>
+            </div>
+            <div class="segmented map-subtab-switch" id="map-subtabs" role="tablist">
+              <button type="button" class="seg-btn active" data-subtab="terrain" role="tab" aria-selected="true">
+                Terreno y Capas 3D
+              </button>
+              <button type="button" class="seg-btn" data-subtab="textures" role="tab" aria-selected="false">
+                Texturas BTX0
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-tab A: Terreno y Capas 3D -->
+        <div id="map-subtab-terrain" class="map-subtab-panel active">
+          <div class="map-terrain-layout">
+            <div class="card map-canvas-card">
+              <div class="card-header map-viewport-header">
+                <div class="card-actions">
+                  <span class="mono-id" id="map-hover-coords">x: —, y: —</span>
+                  <span class="muted-text" id="map-hover-info">Pasa el cursor sobre el mapa</span>
+                </div>
+                <div class="card-actions">
+                  <span class="mono muted-text" id="map-mesh-stats">—</span>
+                  <label class="zoom-label hidden" id="map-2d-zoom-wrap">Zoom 2D:
+                    <select id="map-terrain-zoom" class="input input-sm">
+                      <option value="12">12 px</option>
+                      <option value="16" selected>16 px</option>
+                      <option value="20">20 px</option>
+                      <option value="24">24 px</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <div class="map-viewport-wrap" id="map-viewport-wrap">
+                <canvas id="map-3d-canvas" class="map-3d-canvas" aria-label="Visor 3D texturizado del mapa"></canvas>
+
+                <div id="map-2d-scroll" class="map-canvas-scroll checker-bg hidden">
+                  <canvas id="map-terrain-canvas" class="pixelated"></canvas>
+                </div>
+
+                <!-- Floating Compact Layer Bar -->
+                <div class="me-layer-bar" role="toolbar" aria-label="Capas de visualización del mapa">
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="map-layer-mesh" checked />
+                    <span>Modelo 3D</span>
+                  </label>
+                  <div class="me-layer-terrain-group">
+                    <label class="checkbox-inline">
+                      <input type="checkbox" id="map-layer-terrain" checked />
+                      <span>Terreno 32×32</span>
+                    </label>
+                    <input type="range" id="map-terrain-opacity" class="me-opacity-slider" min="0" max="100" value="42" title="Opacidad de la capa de terreno" />
+                    <span id="map-terrain-opacity-val" class="mono me-opacity-val">42%</span>
+                  </div>
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="map-terrain-grid" checked />
+                    <span>Rejilla</span>
+                  </label>
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="map-terrain-bld" checked />
+                    <span>Edificios</span>
+                  </label>
+                  <div class="me-bar-sep"></div>
+                  <button type="button" class="btn btn-xs btn-glass" id="btn-map-pointer-mode" title="Alternar acción del clic izquierdo">Modo: Pintar</button>
+                  <button type="button" class="btn btn-xs btn-glass" id="btn-map-reset-cam" title="Centrar cámara en el mapa">Centrar cámara</button>
+                </div>
+
+                <div class="me-cam-hint" id="map-cam-hint">
+                  Clic izq.: pintar · Clic der./Alt: orbitar · Shift+der.: desplazar · Rueda: zoom
+                </div>
+              </div>
+
+              <div class="terrain-legend mt-8">
+                <span class="wm-legend-item"><i class="wm-dot tr-walk"></i>Caminable</span>
+                <span class="wm-legend-item"><i class="wm-dot tr-wall"></i>Pared / Bloqueado</span>
+                <span class="wm-legend-item"><i class="wm-dot tr-grass"></i>Hierba alta</span>
+                <span class="wm-legend-item"><i class="wm-dot tr-water"></i>Agua</span>
+                <span class="wm-legend-item"><i class="wm-dot tr-warp"></i>Puerta / Warp</span>
+                <span class="wm-legend-item"><i class="wm-dot tr-ledge"></i>Salto / Ledge</span>
+                <span class="wm-legend-item"><i class="wm-dot tr-bld"></i>Edificio (sec 2)</span>
+              </div>
+            </div>
+
+            <aside class="map-tools-panel">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Herramientas de Terreno</h2>
+                  <span class="dirty-badge" id="map-dirty-tiles-badge">0 tiles editados</span>
+                </div>
+
+                <div class="segmented" id="map-tool-group" role="group" aria-label="Herramienta de terreno">
+                  <button type="button" class="seg-btn active" data-tool="brush">Pincel</button>
+                  <button type="button" class="seg-btn" data-tool="fill">Relleno</button>
+                  <button type="button" class="seg-btn" data-tool="eyedropper">Gotero</button>
+                  <button type="button" class="seg-btn" data-tool="select">Inspeccionar</button>
+                </div>
+
+                <div class="field mt-12">
+                  <label>Preajustes rápidos de pincel</label>
+                  <div class="preset-grid" id="map-presets-grid">
+                    <button type="button" class="preset-btn active" data-preset="floor">
+                      <i class="wm-dot tr-walk"></i><span>Suelo libre</span>
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="wall">
+                      <i class="wm-dot tr-wall"></i><span>Pared / Bloq.</span>
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="grass">
+                      <i class="wm-dot tr-grass"></i><span>Hierba alta</span>
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="water">
+                      <i class="wm-dot tr-water"></i><span>Agua</span>
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="warp">
+                      <i class="wm-dot tr-warp"></i><span>Puerta / Warp</span>
+                    </button>
+                    <button type="button" class="preset-btn" data-preset="ledge">
+                      <i class="wm-dot tr-ledge"></i><span>Salto Sur</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="tile-inspector mt-12">
+                  <div class="card-header" style="margin-bottom: 8px;">
+                    <span class="subcard-title">Valores del pincel / tile (<span id="map-sel-coords">—</span>)</span>
+                  </div>
+                  <div class="form-grid-2">
+                    <div class="field">
+                      <label for="map-val-collision">Collision (hex/dec)</label>
+                      <input type="text" id="map-val-collision" class="input input-sm mono" value="0x80" />
+                    </div>
+                    <div class="field">
+                      <label for="map-val-behavior">Behavior</label>
+                      <input type="number" id="map-val-behavior" class="input input-sm mono" min="0" max="65535" value="0" />
+                    </div>
+                    <div class="field">
+                      <label for="map-val-elevation">Elevation</label>
+                      <input type="number" id="map-val-elevation" class="input input-sm mono" min="0" max="65535" value="0" />
+                    </div>
+                    <div class="field">
+                      <label for="map-val-flags">Flags</label>
+                      <input type="number" id="map-val-flags" class="input input-sm mono" min="0" max="65535" value="0" />
+                    </div>
+                  </div>
+                  <div class="mt-8 flex-end">
+                    <button type="button" class="btn btn-xs btn-glass" id="btn-map-apply-tile" disabled>Aplicar al tile seleccionado</button>
+                  </div>
+                </div>
+
+                <div class="mt-12 flex-end">
+                  <button type="button" class="btn btn-glass btn-sm" id="btn-map-revert-chunk" disabled>Deshacer</button>
+                  <button type="button" class="btn btn-primary" id="btn-map-save-chunk">Guardar Terreno</button>
+                </div>
+              </div>
+
+              <div class="card mt-12">
+                <div class="card-header">
+                  <h2>Edificios en el Chunk (sec 2)</h2>
+                  <span class="mono-id" id="map-bld-count">0</span>
+                </div>
+                <div id="map-buildings-list" class="buildings-list"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Sub-tab B: Diseño Visual y Píxeles de Texturas (BTX0) -->
+        <div id="map-subtab-textures" class="map-subtab-panel">
+          <div class="card btx-toolbar">
+            <div class="btx-toolbar-group">
+              <button type="button" class="btn btn-glass btn-sm" id="btn-tex-prev" title="BTX0 anterior">
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+              <label for="tex-btx-id" class="muted-text" style="margin:0;">Textura BTX0</label>
+              <input type="number" id="tex-btx-id" class="input input-sm mono" min="0" max="281" value="0" style="width: 82px;" />
+              <button type="button" class="btn btn-glass btn-sm" id="btn-load-btx">Cargar BTX0</button>
+              <button type="button" class="btn btn-glass btn-sm" id="btn-tex-next" title="BTX0 siguiente">
+                <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+            <div class="btx-toolbar-group" style="flex: 1; max-width: 480px;">
+              <input type="search" id="tex-search" class="input input-sm" placeholder="Filtrar textura (grass, roof, wall, tree, road…)" autocomplete="off" />
+              <select id="tex-pal-select" class="input input-sm" style="max-width: 190px;" title="Paleta de previsualización">
+                <option value="">Paleta automática</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btx-split mt-12">
+            <!-- Thumbnail Grid -->
+            <div class="card btx-list-card">
+              <div class="card-header">
+                <h2 id="tex-list-title">Texturas en a/0/1/4[0]</h2>
+                <span class="mono-id" id="tex-list-count">0</span>
+              </div>
+              <div id="tex-thumb-grid" class="tex-thumb-grid"></div>
+            </div>
+
+            <!-- Built-in Pixel Art Canvas Editor -->
+            <div class="card btx-pixel-card">
+              <div class="empty-state" id="tex-editor-empty">
+                <p>Selecciona cualquier textura editable de la izquierda para editar sus píxeles directamente o importar un PNG.</p>
+              </div>
+
+              <div id="tex-pixel-editor" class="hidden">
+                <div class="card-header">
+                  <div>
+                    <h2 id="tex-editor-title">Editor de Píxeles</h2>
+                    <p class="muted-text" id="tex-editor-meta">—</p>
+                  </div>
+                  <div class="card-actions">
+                    <span class="mono-id" id="tex-pixel-coords">x: —, y: —</span>
+                    <label class="zoom-label">Zoom:
+                      <select id="tex-pixel-zoom" class="input input-sm">
+                        <option value="4">4×</option>
+                        <option value="8" selected>8×</option>
+                        <option value="12">12×</option>
+                        <option value="16">16×</option>
+                      </select>
+                    </label>
+                    <label class="checkbox-inline">
+                      <input type="checkbox" id="tex-pixel-grid" checked />
+                      <span>Rejilla</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="tex-pixel-toolbar mt-8">
+                  <div class="segmented" id="tex-tool-group" role="group" aria-label="Herramienta de píxeles">
+                    <button type="button" class="seg-btn active" data-tex-tool="brush">Pincel</button>
+                    <button type="button" class="seg-btn" data-tex-tool="eraser">Borrador</button>
+                    <button type="button" class="seg-btn" data-tex-tool="eyedropper">Gotero</button>
+                    <button type="button" class="seg-btn" data-tex-tool="fill">Relleno</button>
+                  </div>
+
+                  <div class="tex-color-box">
+                    <input type="color" id="tex-color-picker" class="pal-color-input" value="#38BDF8" />
+                    <span class="mono" id="tex-color-hex">#38BDF8</span>
+                  </div>
+                </div>
+
+                <div class="tex-canvas-stage checker-bg mt-12">
+                  <canvas id="tex-pixel-canvas" class="pixelated"></canvas>
+                </div>
+
+                <div class="mt-12">
+                  <div class="card-header" style="margin-bottom: 6px;">
+                    <span class="subcard-title">Muestras de color</span>
+                  </div>
+                  <div id="tex-palette-swatches" class="tex-swatches"></div>
+                </div>
+
+                <div class="tex-actions-bar mt-12">
+                  <input type="file" id="tex-file-input" accept="image/png" class="hidden" />
+                  <button type="button" class="btn btn-glass btn-sm" id="btn-tex-export-png">Exportar PNG</button>
+                  <button type="button" class="btn btn-glass btn-sm" id="btn-tex-import-png">Importar PNG</button>
+                  <button type="button" class="btn btn-glass btn-sm" id="btn-tex-reset-canvas">Recargar original</button>
+                  <button type="button" class="btn btn-primary" id="btn-tex-apply">Aplicar Píxeles a la ROM</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
+  </div>
+
+  <!-- Import / Switch ROM Modal -->
+  <div id="import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="import-modal-title">Importar o Cambiar ROM (.nds)</h2>
+        <button type="button" class="btn-icon" id="btn-close-import" aria-label="Cerrar">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- Drag & Drop ROM Upload -->
+        <div class="rom-upload-section">
+          <div class="dropzone" id="rom-upload-dropzone">
+            <input type="file" id="rom-file-input" accept=".nds" class="hidden" />
+            <div class="dropzone-inner">
+              <p><strong>Arrastra aquí tu archivo .nds</strong> o haz clic para seleccionarlo desde tu equipo</p>
+              <p class="muted-text">Se guardará en la carpeta de importaciones y se cargará en memoria automáticamente.</p>
+            </div>
+          </div>
+
+          <div id="rom-upload-progress-wrap" class="upload-progress-wrap hidden mt-12">
+            <div class="upload-progress-meta">
+              <span id="rom-upload-filename" class="mono">Subiendo ROM…</span>
+              <span id="rom-upload-pct" class="mono">0%</span>
+            </div>
+            <div class="upload-progress-track">
+              <div class="upload-progress-bar" id="rom-upload-progress-bar"></div>
+            </div>
+            <div class="muted-text mt-8" id="rom-upload-bytes">0 MB / 0 MB</div>
+          </div>
+        </div>
+
+        <!-- Local ROMs Directory -->
+        <div class="mt-16">
+          <div class="card-header" style="margin-bottom: 10px;">
+            <h3>ROMs disponibles en carpetas locales</h3>
+            <button type="button" class="btn btn-xs btn-glass" id="btn-refresh-roms">Actualizar lista</button>
+          </div>
+          <div id="rom-list-container" class="rom-list-container">
+            <div class="muted-text">Buscando archivos .nds…</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Export ROM Modal -->
@@ -807,7 +1453,12 @@
     <div class="modal">
       <div class="modal-header">
         <h2 id="export-modal-title">Exportar Nueva ROM (.nds)</h2>
-        <button type="button" class="btn-icon" id="btn-close-export" aria-label="Cerrar">✕</button>
+        <button type="button" class="btn-icon" id="btn-close-export" aria-label="Cerrar">
+          <svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
       </div>
       <form id="export-form" class="modal-body">
         <p class="muted-text">Se reconstruirán los archivos NARC modificados en memoria y se recalculará el CRC-16 de la cabecera Nintendo DS sin sobrescribir la ROM original.</p>
@@ -827,7 +1478,7 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" id="btn-cancel-export">Cerrar</button>
+          <button type="button" class="btn btn-glass" id="btn-cancel-export">Cerrar</button>
           <button type="submit" class="btn btn-primary" id="btn-confirm-export">Exportar ROM ahora</button>
         </div>
       </form>

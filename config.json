@@ -1,5 +1,6 @@
 {
   "rom_path": "J:\\Emuladores\\Own Pokemon\\Game\\5596 - Pokemon - Edicion Blanca (Spain) (NDSi Enhanced) [b].nds",
   "exports_dir": "J:\\Emuladores\\Own Pokemon\\Menu\\exports",
+  "imports_dir": "J:\\Emuladores\\Own Pokemon\\Menu\\imports",
   "port": 8765
 }

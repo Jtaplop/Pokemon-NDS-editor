@@ -9,10 +9,12 @@ sys.path.insert(0, str(ROOT_DIR))
 
 from core import (
     DialoguesStore,
+    MapsStore,
     MovesStore,
     NDSRom,
     PokemonStore,
     SpritesStore,
+    TrainerSpritesStore,
     TrainersStore,
     crc16_modbus,
     decode_png,
@@ -54,6 +56,8 @@ def run_tests() -> None:
     trainer_store = TrainersStore(rom, narc_cache=narc_cache)
     dialogue_store = DialoguesStore(rom, narc_cache=narc_cache)
     sprite_store = SpritesStore(rom, narc_cache=narc_cache)
+    trainer_sprite_store = TrainerSpritesStore(rom, narc_cache=narc_cache)
+    maps_store = MapsStore(rom, narc_cache=narc_cache)
 
     # Read baseline data
     bulba = poke_store.get_pokemon(1)
@@ -75,7 +79,18 @@ def run_tests() -> None:
     assert (w, h) == (96, 96) and len(pixels) == 96 * 96
     assert pixels[0][3] == 0, "Corner pixel (0,0) of Bulbasaur should be transparent"
 
-    print("[1/4] Baseline reads passed (Bulbasaur, Destructor, Trainer #1, Story Bank #0, Sprite PNG 96x96)")
+    tr_spr0 = trainer_sprite_store.render_trainer_sprite_png(0, view="front", scale=1)
+    tw, th, tpx = decode_png(tr_spr0)
+    assert (tw, th) == (80, 80) and tpx[0][3] == 0
+
+    world = maps_store.get_world_map()
+    assert world["width"] == 29 and world["height"] == 27 and len(world["cells"]) == 783
+    chunk0 = maps_store.get_map_chunk(0)
+    assert chunk0["width"] == 32 and chunk0["height"] == 32 and len(chunk0["tiles"]) == 1024
+    tex_list = maps_store.list_textures(2)
+    assert len(tex_list["textures"]) > 0
+
+    print("[1/4] Baseline reads passed (8 subsystems incl. Trainer Sprites, World Map 29x27, Chunk 32x32, BTX0)")
 
     # 2. Apply edits in memory across all 5 modules
     poke_store.update_pokemon(1, {
@@ -127,7 +142,25 @@ def run_tests() -> None:
     custom_shiny_pal = ["#000000", "#F8F800"] + ["#102030"] * 14
     sprite_store.update_palette(1, shiny=True, hex_colors=custom_shiny_pal)
 
-    print("[2/4] In-memory edits applied across all 5 modules")
+    # Trainer Sprite edit (80x80 front)
+    tr_pixels = [(0, 0, 0, 0)] * (80 * 80)
+    for y in range(20, 60):
+        for x in range(20, 60):
+            tr_pixels[y * 80 + x] = (248, 200, 32, 255)
+    tr_png = encode_rgba_png(80, 80, b"".join(bytes(px) for px in tr_pixels))
+    trainer_sprite_store.replace_trainer_sprite_from_png(0, view="front", png_bytes=tr_png, update_palette=True)
+
+    # Map Chunk tile edit (Chunk 0, tile (5, 5) -> tall grass walkable)
+    maps_store.update_map_chunk(0, [{"x": 5, "y": 5, "elevation": 2, "behavior": 2, "collision": 0x0080}])
+
+    # BTX0 Map Texture edit (texture_id=2, first editable texture)
+    editable_tex = next(t for t in tex_list["textures"] if t["editable"] and t["fmt"] in (2, 3, 4))
+    tw_m, th_m = editable_tex["width"], editable_tex["height"]
+    tex_px = [(248, 64, 64, 255)] * (tw_m * th_m)
+    tex_png = encode_rgba_png(tw_m, th_m, b"".join(bytes(px) for px in tex_px))
+    maps_store.replace_texture_png(2, editable_tex["index"], tex_png, update_palette=True)
+
+    print("[2/4] In-memory edits applied across all 8 subsystems")
 
     # 3. Export to _test_verify.nds
     modified_files = {path: narc.to_bytes() for path, narc in narc_cache.items()}
@@ -183,10 +216,23 @@ def run_tests() -> None:
         spr_info2 = spr_store2.get_sprite_info(1)
         assert spr_info2["palette_shiny"][1] == "#FFFF00", f"Got {spr_info2['palette_shiny'][1]}"
 
+        tr_spr2 = TrainerSpritesStore(rom2, narc_cache=cache2).render_trainer_sprite_png(0, view="front", scale=1)
+        tw2, th2, tpx2 = decode_png(tr_spr2)
+        assert (tw2, th2) == (80, 80) and tpx2[0][3] == 0 and tpx2[40 * 80 + 40][3] == 255
+
+        maps2 = MapsStore(rom2, narc_cache=cache2)
+        chunk0_2 = maps2.get_map_chunk(0)
+        tile_5_5 = chunk0_2["tiles"][5 * 32 + 5]
+        assert tile_5_5["elevation"] == 2 and tile_5_5["behavior"] == 2 and tile_5_5["collision"] == 0x0080
+
+        tex_png2 = maps2.render_texture_png(2, editable_tex["index"], scale=1)
+        w_t2, h_t2, px_t2 = decode_png(tex_png2)
+        assert (w_t2, h_t2) == (tw_m, th_m) and px_t2[0][:2] == (255, 66)
+
         # Confirm source ROM remained untouched
         after_stat = ROM_PATH.stat()
         assert orig_stat.st_size == after_stat.st_size and orig_stat.st_mtime_ns == after_stat.st_mtime_ns
-        print("[4/4] Re-opened exported ROM from scratch: ALL 5 SUBSYSTEM ROUNDTRIPS PASSED!")
+        print("[4/4] Re-opened exported ROM from scratch: ALL 8 SUBSYSTEM ROUNDTRIPS PASSED!")
     finally:
         if TEST_EXPORT_PATH.exists():
             TEST_EXPORT_PATH.unlink()
